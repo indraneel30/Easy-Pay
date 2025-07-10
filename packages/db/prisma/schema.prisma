@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://neondb_owner:npg_PO21FszcwpUy@ep-twilight-rain-a7xsyhjd-pooler.ap-southeast-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  phone     String  @unique
+  name      String?
+  password  String
+  wallet    Wallet?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sentTransactions     Transaction[] @relation("FromUser")
+  receivedTransactions Transaction[] @relation("ToUser")
+  billSplits  BillSplitParticipant[]
+}
+
+model Wallet {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  balance   Float    @default(0)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  fromUserId  String
+  toUserId    String
+  amount      Float
+  status      String
+  createdAt   DateTime @default(now())
+  fromUser    User     @relation("FromUser", fields: [fromUserId], references: [id])
+  toUser      User     @relation("ToUser", fields: [toUserId], references: [id])
+}
+
+model BillSplit {
+  id          String   @id @default(uuid())
+  creatorId   String
+  totalAmount Float
+  description String?
+  createdAt   DateTime @default(now())
+  participants BillSplitParticipant[]
+}
+
+model BillSplitParticipant {
+  id          String   @id @default(uuid())
+  billSplitId String
+  userId      String
+  amount      Float
+  paid        Boolean  @default(false)
+  billSplit   BillSplit @relation(fields: [billSplitId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+}

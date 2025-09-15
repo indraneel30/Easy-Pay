@@ -44,8 +44,11 @@ export default function QRPage() {
     setError("");
     const res = await fetch(`/api/qr?code=${scanCode}`);
     const data = await res.json();
-    if (data.fromPhone) setScanResult(data);
-    else setError(data.error || "QR code not found");
+    if (data.fromPhone || data.type === 'merchant_product') {
+      setScanResult(data);
+    } else {
+      setError(data.error || "QR code not found");
+    }
     setLoading(false);
   };
 
@@ -54,16 +57,43 @@ export default function QRPage() {
     setPaying(true);
     setPayMessage("");
     const fromPhone = (session.user as any).phone;
-    const toPhone = scanResult.fromPhone;
-    const amount = scanResult.amount;
-    const res = await fetch("/api/transaction", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fromPhone, toPhone, amount }),
-    });
-    const data = await res.json();
-    if (res.ok) setPayMessage("Payment successful!");
-    else setPayMessage(data.error || "Payment failed");
+    
+    try {
+      let res;
+      
+      if (scanResult.type === 'merchant_product') {
+        // Handle merchant product payment
+        res = await fetch("/api/merchant/payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerPhone: fromPhone,
+            productId: scanResult.productId,
+            amount: scanResult.amount
+          }),
+        });
+      } else {
+        // Handle user-to-user payment
+        const toPhone = scanResult.fromPhone;
+        const amount = scanResult.amount;
+        res = await fetch("/api/transaction", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fromPhone, toPhone, amount }),
+        });
+      }
+      
+      const data = await res.json();
+      if (res.ok) {
+        setPayMessage("Payment successful!");
+        setScanResult(null); // Clear the result after successful payment
+      } else {
+        setPayMessage(data.error || "Payment failed");
+      }
+    } catch (error) {
+      setPayMessage("Network error occurred");
+    }
+    
     setPaying(false);
   };
 
@@ -112,15 +142,30 @@ export default function QRPage() {
         </button>
         {scanResult && (
           <div className="mt-4">
-            <div className="font-bold text-base">Payment Request</div>
-            <div className="font-bold text-gray-900">From: {scanResult.fromPhone}</div>
-            <div className="font-bold text-gray-900">Amount: ₹{scanResult.amount}</div>
+            {scanResult.type === 'merchant_product' ? (
+              <>
+                <div className="font-bold text-base">Product Purchase</div>
+                <div className="font-bold text-gray-900">Product: {scanResult.productName}</div>
+                <div className="font-bold text-gray-900">Merchant: {scanResult.merchantName}</div>
+                <div className="font-bold text-gray-900">Category: {scanResult.category}</div>
+                {scanResult.description && (
+                  <div className="font-bold text-gray-700 text-sm">Description: {scanResult.description}</div>
+                )}
+                <div className="font-bold text-gray-900">Amount: ₹{scanResult.amount}</div>
+              </>
+            ) : (
+              <>
+                <div className="font-bold text-base">Payment Request</div>
+                <div className="font-bold text-gray-900">From: {scanResult.fromPhone}</div>
+                <div className="font-bold text-gray-900">Amount: ₹{scanResult.amount}</div>
+              </>
+            )}
             <button
               className="bg-green-700 text-white px-4 py-1 rounded mt-2 font-bold"
               onClick={handlePay}
               disabled={paying}
             >
-              {paying ? "Paying..." : "Pay"}
+              {paying ? "Paying..." : scanResult.type === 'merchant_product' ? "Buy Product" : "Pay"}
             </button>
             {payMessage && <div className="mt-2 text-sm font-bold text-green-700">{payMessage}</div>}
           </div>

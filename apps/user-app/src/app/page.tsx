@@ -17,6 +17,14 @@ export default function Home() {
           Fast, Secure, and Effortless Payments for Everyone
         </p>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", justifyContent: "center", marginBottom: 32 }}>
+          {isLoggedIn && (
+            <div style={{ minWidth: 220, background: "#fff", borderRadius: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.04)", padding: 24, textAlign: "center", fontWeight: 900 }}>
+              <div style={{ width: 32, height: 32, background: "#10b981", borderRadius: 8, margin: "0 auto 8px auto", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 18, fontWeight: 900 }}>₹</div>
+              <h2 style={{ fontSize: "1.1rem", fontWeight: 900, margin: 0, color: "#111" }}>Dashboard</h2>
+              <p style={{ fontSize: 15, color: "#111", margin: 0, fontWeight: 900 }}>View detailed wallet balance and transaction history.</p>
+              <Link href="/dashboard" style={{ display: "inline-block", marginTop: 16, background: "#10b981", color: "#fff", fontWeight: 800, borderRadius: 24, padding: "8px 20px", textDecoration: "none", fontSize: 15 }}>Go to Dashboard</Link>
+            </div>
+          )}
           <div style={{ minWidth: 220, background: "#fff", borderRadius: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.04)", padding: 24, textAlign: "center", fontWeight: 900 }}>
             <Image src="/file.svg" alt="Bill Split" width={32} height={32} style={{ marginBottom: 8 }} />
             <h2 style={{ fontSize: "1.1rem", fontWeight: 900, margin: 0, color: "#111" }}>Bill Split</h2>

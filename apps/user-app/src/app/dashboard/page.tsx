@@ -12,6 +12,7 @@ export default function DashboardPage() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     if (status === "loading") return;
@@ -30,20 +31,39 @@ export default function DashboardPage() {
       .then((data) => setTransactions(data.transactions || []));
   }, [session, status, router]);
 
-  const handleAddFunds = async () => {
-    if (!session || !session.user || !(session.user as any).phone) return;
-    setLoading(true);
-    setError("");
-    const phone = (session.user as any).phone;
-    const res = await fetch("/api/wallet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, amount }),
-    });
-    const data = await res.json();
-    if (data.balance !== undefined) setBalance(data.balance);
-    else setError(data.error || "Error adding funds");
-    setLoading(false);
+  // Check for success message from URL params
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const success = urlParams.get('success');
+    if (success) {
+      setSuccessMessage(success);
+      // Clear URL params
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Auto-hide success message after 5 seconds
+      setTimeout(() => setSuccessMessage(""), 5000);
+    }
+  }, []);
+
+  const handleAddFunds = () => {
+    if (amount <= 0) {
+      setError("Please enter a valid amount");
+      return;
+    }
+    // Redirect to bank page for adding funds
+    router.push(`/bank?amount=${amount}&type=add`);
+  };
+
+  const handleWithdrawFunds = () => {
+    if (amount <= 0) {
+      setError("Please enter a valid amount");
+      return;
+    }
+    if (balance !== null && amount > balance) {
+      setError("Insufficient balance");
+      return;
+    }
+    // Redirect to bank page for withdrawing funds
+    router.push(`/bank?amount=${amount}&type=withdraw`);
   };
 
   if (status === "loading") return <div>Loading...</div>;
@@ -72,26 +92,46 @@ export default function DashboardPage() {
         </div>
       )}
       <h1 className="text-2xl font-extrabold mb-4">Dashboard</h1>
-      <div className="bg-white rounded shadow p-4 mb-6">
-        <div className="text-lg font-bold">Wallet Balance:</div>
-        <div className="text-3xl font-mono font-extrabold text-gray-900">
-          ₹ {balance !== null ? balance.toFixed(2) : "..."}
+      
+      {successMessage && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+          <div className="flex items-center">
+            <div className="text-green-600 mr-2">✅</div>
+            <p className="text-green-800 font-bold">{successMessage}</p>
+          </div>
         </div>
-        <div className="mt-4 flex gap-2">
+      )}
+      <div className="bg-white rounded shadow p-4 mb-6">
+        <div className="mb-4">
+          <div className="text-sm font-bold text-gray-600">Wallet Balance:</div>
+          <div className="text-2xl font-mono font-extrabold text-gray-900">
+            ₹ {balance !== null ? balance.toFixed(2) : "..."}
+          </div>
+        </div>
+        <div className="mt-4 space-y-3">
           <input
             type="number"
-            className="border rounded px-2 py-1 font-bold text-gray-900 bg-white"
-            placeholder="Amount"
+            className="w-full border rounded px-3 py-2 font-bold text-gray-900 bg-white"
+            placeholder="Enter amount"
             value={amount}
             onChange={(e) => setAmount(Number(e.target.value))}
           />
-          <button
-            className="bg-blue-700 text-white px-4 py-1 rounded font-bold"
-            onClick={handleAddFunds}
-            disabled={loading || amount <= 0}
-          >
-            {loading ? "Adding..." : "Add Funds"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              className="flex-1 bg-green-600 text-white px-4 py-2 rounded font-bold hover:bg-green-700 transition-colors"
+              onClick={handleAddFunds}
+              disabled={amount <= 0}
+            >
+              💰 Add Funds
+            </button>
+            <button
+              className="flex-1 bg-orange-600 text-white px-4 py-2 rounded font-bold hover:bg-orange-700 transition-colors"
+              onClick={handleWithdrawFunds}
+              disabled={amount <= 0 || (balance !== null && amount > balance)}
+            >
+              🏦 Withdraw
+            </button>
+          </div>
         </div>
         {error && <div className="text-red-700 mt-2 font-bold">{error}</div>}
       </div>

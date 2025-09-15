@@ -16,7 +16,10 @@ export async function GET(req: NextRequest) {
   if (!wallet) {
     return NextResponse.json({ error: 'Wallet not found' }, { status: 404 });
   }
-  return NextResponse.json(wallet);
+  return NextResponse.json({
+    ...wallet,
+    bankBalance: user.bankBalance
+  });
 }
 
 // POST /api/wallet (create or add funds)

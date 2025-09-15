@@ -1,36 +1,154 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Easy Pay Business - Merchant App
 
-## Getting Started
+A comprehensive business management platform for merchants to accept digital payments, manage products, and track business analytics.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 🏪 **Business Management**
+- **Business Registration**: Complete business profile setup
+- **Multi-Category Support**: Restaurants, retail, services, and custom businesses
+- **Business Dashboard**: Real-time analytics and insights
+
+### 💰 **Payment Processing**
+- **QR Code Generation**: Create payment QR codes for products
+- **Transaction Fees**: 2.5% platform fee with 97.5% merchant payout
+- **Instant Payments**: Real-time payment processing
+- **Payment History**: Complete transaction tracking
+
+### 📱 **Product Management**
+- **Product Catalog**: Add, edit, and manage products
+- **QR Code Generation**: Automatic QR code creation for each product
+- **Category Management**: Organize products by business type
+- **Inventory Control**: Activate/deactivate products
+
+### 📊 **Business Analytics**
+- **Revenue Tracking**: Total earnings and daily revenue
+- **Transaction Analytics**: Payment history and customer insights
+- **Platform Fee Tracking**: Transparent fee breakdown
+- **Business Performance**: Growth metrics and trends
+
+## Technology Stack
+
+- **Frontend**: Next.js 15, React 19, TypeScript
+- **Styling**: Tailwind CSS
+- **Authentication**: NextAuth.js with JWT
+- **Database**: PostgreSQL with Prisma ORM
+- **QR Codes**: qrcode.react
+- **Security**: bcryptjs for password hashing
+
+## Setup Instructions
+
+### 1. **Environment Variables**
+Create a `.env.local` file in the merchant app directory:
+
+```env
+# Database
+DATABASE_URL="your_postgresql_connection_string"
+
+# NextAuth
+NEXTAUTH_SECRET="your-super-secret-jwt-key-here"
+NEXTAUTH_URL="http://localhost:3001"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. **Install Dependencies**
+```bash
+cd apps/merchant-app
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. **Database Setup**
+Make sure your database schema is up to date:
+```bash
+cd packages/db
+npx prisma generate
+npx prisma migrate deploy
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. **Run Development Server**
+```bash
+npm run dev
+```
 
-## Learn More
+The merchant app will be available at `http://localhost:3001`
 
-To learn more about Next.js, take a look at the following resources:
+## Business Flow
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### **Registration Process**
+1. Business owner registers with business details
+2. System creates merchant account and wallet
+3. Merchant can immediately start creating products
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### **Product Management**
+1. Merchant creates products with names, prices, and descriptions
+2. System generates unique QR codes for each product
+3. Products can be activated/deactivated as needed
 
-## Deploy on Vercel
+### **Payment Processing**
+1. Customer scans product QR code
+2. Customer confirms payment amount
+3. System processes payment with 2.5% platform fee
+4. Merchant receives 97.5% of payment amount
+5. Transaction is recorded and analytics updated
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### **Business Analytics**
+1. Real-time dashboard shows earnings and transactions
+2. Detailed transaction history with customer information
+3. Platform fee transparency and business insights
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Endpoints
+
+### **Authentication**
+- `POST /api/auth/[...nextauth]` - NextAuth configuration
+
+### **Business Management**
+- `POST /api/merchant/register` - Business registration
+- `GET /api/merchant/stats?phone={phone}` - Business analytics
+
+### **Product Management**
+- `GET /api/merchant/products?phone={phone}` - List products
+- `POST /api/merchant/products` - Create product
+- `PATCH /api/merchant/products/{id}` - Update product
+- `DELETE /api/merchant/products/{id}` - Delete product
+
+### **Payment Processing**
+- `POST /api/merchant/payment` - Process customer payment
+
+### **Transaction History**
+- `GET /api/merchant/transactions?phone={phone}` - Transaction list
+
+## Business Categories Supported
+
+- **Restaurants**: Food delivery, dine-in, catering services
+- **Retail**: Physical stores, online shops, marketplaces
+- **Services**: Professional services, consulting, maintenance
+- **Custom**: Any other business type with custom categorization
+
+## Security Features
+
+- **Password Hashing**: bcryptjs with salt rounds
+- **JWT Authentication**: Secure session management
+- **Input Validation**: Comprehensive data validation
+- **SQL Injection Protection**: Prisma ORM with parameterized queries
+- **Transaction Security**: Atomic database operations
+
+## Transaction Fee Structure
+
+- **Platform Fee**: 2.5% of transaction amount
+- **Merchant Payout**: 97.5% of transaction amount
+- **Example**: ₹100 payment → Merchant gets ₹97.50, Platform gets ₹2.50
+
+## Development Notes
+
+- **Monorepo Structure**: Part of the Easy Pay platform
+- **Shared Database**: Uses the same database as the user app
+- **Responsive Design**: Mobile-first approach for business use
+- **Type Safety**: Full TypeScript implementation
+- **Error Handling**: Comprehensive error handling and user feedback
+
+## Support
+
+For technical support or business inquiries, please contact the Easy Pay team.
+
+---
+
+**Easy Pay Business** - Empowering businesses with digital payments since 2024.
